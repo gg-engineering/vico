@@ -31,7 +31,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -187,7 +186,6 @@ class ScrollAwareRangeFlowTest {
     assertTrue(provider.currentTicks.isEmpty())
   }
 
-  @Ignore("Known gap: the y range keeps the previous data until the chart next scrolls.")
   @Test
   fun `new data at the same x positions moves the y range to the new values`() {
     setChart()

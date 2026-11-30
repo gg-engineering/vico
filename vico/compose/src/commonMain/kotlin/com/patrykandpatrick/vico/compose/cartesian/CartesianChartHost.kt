@@ -428,6 +428,7 @@ internal fun CartesianChartHostImpl(
   var lastEmittedScroll by remember { ValueWrapper(Float.NaN) }
   var lastEmittedXSpacing by remember { ValueWrapper(Float.NaN) }
   var lastEmittedChartWidth by remember { ValueWrapper(Float.NaN) }
+  var lastEmittedModel by remember { ValueWrapper<CartesianChartModel?>(null) }
   val measureLayerDimensions = remember { MutableCartesianLayerDimensions() }
   val measureExtras =
     remember(chart, measuringContext, measureLayerDimensions, chartAreaHeight) {
@@ -583,7 +584,7 @@ internal fun CartesianChartHostImpl(
       scrollState.drawingContext = drawingContext
 
       // The window the layers settle their Y range off. Computed once, and only when the viewport
-      // actually moved — the draw pass runs for reasons that leave it untouched.
+      // moved or a new model arrived — new data at unchanged positions moves neither otherwise.
       if (
         (scrollAwareProviders.isNotEmpty() || chart.marker != null) && layerDimensions.xSpacing > 0f
       ) {
@@ -593,11 +594,13 @@ internal fun CartesianChartHostImpl(
         if (
           scrollPixels != lastEmittedScroll ||
             xSpacing != lastEmittedXSpacing ||
-            chartWidth != lastEmittedChartWidth
+            chartWidth != lastEmittedChartWidth ||
+            model !== lastEmittedModel
         ) {
           lastEmittedScroll = scrollPixels
           lastEmittedXSpacing = xSpacing
           lastEmittedChartWidth = chartWidth
+          lastEmittedModel = model
           val visibleRange =
             measuringContext.value.getVisibleXRange(
               layerDimensions,
