@@ -25,3 +25,6 @@ xcuserdata/
 *.key
 credentials.json
 secrets.json
+
+# Device and debug logs carry account tokens and health data
+*.log
