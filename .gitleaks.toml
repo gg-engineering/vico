@@ -25,7 +25,7 @@ regex = '''(?i)aws(.{0,20})?(?-i)['\"][0-9a-zA-Z\/+]{40}['\"]'''
 tags = ["aws", "secret"]
 
 [[rules]]
-id = "generic-api-key"
+id = "gg-generic-api-key"
 description = "Generic API Key"
 regex = '''(?i)(api[_-]?key|apikey|api[_-]?secret)[\s:=]+['\"]?[a-zA-Z0-9_\-]{20,}['\"]?'''
 tags = ["api", "key"]
@@ -42,7 +42,7 @@ tags = ["secret"]
   regexes = ['''\$\{\{[^}]*\}\}''']
 
 [[rules]]
-id = "private-key"
+id = "gg-private-key"
 description = "Private Key"
 regex = '''-----BEGIN (RSA|EC|DSA|OPENSSH|PGP) PRIVATE KEY-----'''
 tags = ["key", "private"]
@@ -97,8 +97,6 @@ paths = [
     '''__snapshots__''',
     '''\.test\.(ts|tsx|js|jsx)$''',
     '''\.spec\.(ts|tsx|js|jsx)$''',
-    '''\.md$''',
-    '''CHANGELOG''',
 ]
 
 # Test file patterns that often contain fake secrets
