@@ -39,7 +39,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.junit.jupiter.api.Timeout
 
-@Timeout(1)
+// One second timed out the first test on loaded CI runners while MockK warmed up.
+@Timeout(10)
 class VicoScrollStateTest {
   @MockK private lateinit var context: CartesianMeasuringContext
   @MockK private lateinit var ranges: CartesianChartRanges
