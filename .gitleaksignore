@@ -1,4 +1,4 @@
-# meApp device log. Removed in PR #10; history rewrite and token invalidation in MOB-4449.
+# meApp device log from a local test account: account IDs and test-scale tokens. Removed in PR #10; history rewrite in MOB-4449.
 12e2ef9a9a2ceaebc91aea40f6af29a7eb1efb53:docs/migration-v3.3.1/logs/pixel-empty-entries-20261116.log:generic-api-key:737
 12e2ef9a9a2ceaebc91aea40f6af29a7eb1efb53:docs/migration-v3.3.1/logs/pixel-empty-entries-20261116.log:generic-api-key:751
 12e2ef9a9a2ceaebc91aea40f6af29a7eb1efb53:docs/migration-v3.3.1/logs/pixel-empty-entries-20261116.log:generic-api-key:774
