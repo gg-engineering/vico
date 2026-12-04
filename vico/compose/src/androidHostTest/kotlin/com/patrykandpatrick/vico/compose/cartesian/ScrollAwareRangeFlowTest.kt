@@ -31,7 +31,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,6 +135,24 @@ class ScrollAwareRangeFlowTest {
   }
 
   @Test
+  fun `a settle that moves only the top of the range still redraws the range`() {
+    setChart { entries, xRange ->
+      windows += xRange
+      val top = entries.flatten().maxOf { it.second } + 1
+      0.0..top to listOf(0.0, top)
+    }
+    pushRisingWeights()
+    val opening = settle()
+
+    composeRule.runOnIdle { scope.launch { scrollState.scroll(Scroll.Absolute.End) } }
+    val end = settle()
+
+    assertEquals(0.0, end.minY, 0.0)
+    assertTrue("max ${end.maxY} vs ${opening.maxY}", end.maxY > opening.maxY)
+    assertEquals(provider.currentTicks.last(), end.maxY, 0.01)
+  }
+
+  @Test
   fun `a window sent with the data sets the x domain and the opening axis on the first frame`() {
     setChart(windowKey = KEY)
     pushRisingWeights(
@@ -187,7 +204,6 @@ class ScrollAwareRangeFlowTest {
     assertTrue(provider.currentTicks.isEmpty())
   }
 
-  @Ignore("Known gap: the y range keeps the previous data until the chart next scrolls.")
   @Test
   fun `new data at the same x positions moves the y range to the new values`() {
     setChart()
