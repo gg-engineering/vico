@@ -859,4 +859,7 @@ private class AnimatedYCartesianChartRanges(
 }
 
 internal fun packRange(minY: Float, maxY: Float): Long =
-  (minY.toRawBits().toLong() shl 32) or (maxY.toRawBits().toLong() and 0xFFFFFFFFL)
+  (minY.toRawBits().toLong() shl FLOAT_BITS) or (maxY.toRawBits().toLong() and LOW_FLOAT_MASK)
+
+private const val FLOAT_BITS = 32
+private const val LOW_FLOAT_MASK = 0xFFFFFFFFL
