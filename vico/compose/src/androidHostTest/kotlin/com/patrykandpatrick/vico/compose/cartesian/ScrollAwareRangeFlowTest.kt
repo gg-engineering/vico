@@ -135,6 +135,24 @@ class ScrollAwareRangeFlowTest {
   }
 
   @Test
+  fun `a settle that moves only the top of the range still redraws the range`() {
+    setChart { entries, xRange ->
+      windows += xRange
+      val top = entries.flatten().maxOf { it.second } + 1
+      0.0..top to listOf(0.0, top)
+    }
+    pushRisingWeights()
+    val opening = settle()
+
+    composeRule.runOnIdle { scope.launch { scrollState.scroll(Scroll.Absolute.End) } }
+    val end = settle()
+
+    assertEquals(0.0, end.minY, 0.0)
+    assertTrue("max ${end.maxY} vs ${opening.maxY}", end.maxY > opening.maxY)
+    assertEquals(provider.currentTicks.last(), end.maxY, 0.01)
+  }
+
+  @Test
   fun `a window sent with the data sets the x domain and the opening axis on the first frame`() {
     setChart(windowKey = KEY)
     pushRisingWeights(
@@ -227,3 +245,4 @@ class ScrollAwareRangeFlowTest {
     const val COUNT = 60
   }
 }
+

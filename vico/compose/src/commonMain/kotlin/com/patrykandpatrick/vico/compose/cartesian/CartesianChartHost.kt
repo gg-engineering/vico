@@ -754,17 +754,18 @@ private fun ScrollAwareRangeEffect(
             val targetMinY = range.start.toFloat()
             val targetMaxY = range.endInclusive.toFloat()
 
+            // Swapped as the animation starts, not when it ends: a tick is a data value, drawn at
+            // whatever pixel the currently animating range puts it at, so it slides into place
+            // rather than appearing there. Set before the no-move check too: a settle cancelled
+            // before its animation drew a step leaves its ticks behind on the range still drawn.
+            provider.currentTicks = newTicks
+            onTargetRange(targetMinY.toDouble(), targetMaxY.toDouble())
+
             if (
               abs(targetMinY - animMinY.value) < RANGE_EPSILON &&
                 abs(targetMaxY - animMaxY.value) < RANGE_EPSILON
             )
               return@collectLatest
-
-            // Swapped as the animation starts, not when it ends: a tick is a data value, drawn at
-            // whatever pixel the currently animating range puts it at, so it slides into place
-            // rather than appearing there. Held back to the end it would pop instead.
-            provider.currentTicks = newTicks
-            onTargetRange(targetMinY.toDouble(), targetMaxY.toDouble())
 
             // Inside a scope of its own. collectLatest's action is a plain suspend function with
             // no scope receiver, so these resolved against the enclosing effect: cancelling the
@@ -778,10 +779,11 @@ private fun ScrollAwareRangeEffect(
 
       // Push animated values to Compose State on each animation frame
       LaunchedEffect(Unit) {
-        // One scalar, read beside it. A Pair here allocated on every animation frame — which the
-        // comment beside the two Floats above says this deliberately avoids.
-        snapshotFlow { animMinY.value }
-          .collect { minY ->
+        // Both ends, packed into one Long so no Pair is allocated per frame. Keyed on the minimum
+        // alone, a move of only the top (0..300 to 0..150) never emitted and the ticks moved alone.
+        snapshotFlow { packRange(animMinY.value, animMaxY.value) }
+          .collect {
+            val minY = animMinY.value
             val maxY = animMaxY.value
             if (minY.isNaN() || maxY.isNaN()) return@collect
             provider.currentMinY = minY.toDouble()
@@ -855,3 +857,6 @@ private class AnimatedYCartesianChartRanges(
     return result
   }
 }
+
+internal fun packRange(minY: Float, maxY: Float): Long =
+  (minY.toRawBits().toLong() shl 32) or (maxY.toRawBits().toLong() and 0xFFFFFFFFL)
